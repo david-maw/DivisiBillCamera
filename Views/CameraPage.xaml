@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:DivisiBillCamera.ViewModels"
+             x:Class="DivisiBillCamera.Views.CameraPage"
+             BindingContext="{vm:CameraViewModel}"
+             Title="CameraPage">
+    <ContentPage.ToolbarItems>
+        <!--<ToolbarItem IconImageSource="{Binding LightGlyph}" Command="{Binding ChangeLightModeCommand}"/>-->
+        <ToolbarItem IconImageSource="{StaticResource GlyphImages}" Command="{Binding BrowseCommand}"/>
+        <ToolbarItem IconImageSource="{Binding FlashGlyph}" Command="{Binding ChangeFlashModeCommand}"/>
+    </ContentPage.ToolbarItems>
+    <!--It's a grid but everything is in the same row and column-->
+    <Grid>
+        <toolkit:CameraView x:Name="MyCamera"
+            IsVisible="{Binding IsCameraAvailable}"
+            CameraFlashMode="{Binding FlashMode}"
+            IsTorchOn="{Binding IsLightOn}"
+            MediaCaptured="OnPictureTaken"/>
+        <!--Have to specify x:DataType until issue https://github.com/dotnet/maui/issues/21834 is implemented -->
+        <Ellipse Stroke="Red"
+                 Fill="White"
+                 StrokeThickness="5"
+                 WidthRequest="80"
+                 IsVisible="{Binding IsCameraAvailable}"
+                 HeightRequest="{Binding Source={RelativeSource Self},Path=WidthRequest, x:DataType=Ellipse}"
+                 HorizontalOptions="Center"
+                 VerticalOptions="End"
+                 Margin="20">
+            <Ellipse.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnTakePicture"/>
+            </Ellipse.GestureRecognizers>
+        </Ellipse>
+        <Label Text="No camera available"
+               FontSize="Header"
+               IsVisible="{Binding IsCameraAvailable, Converter={StaticResource Not}}"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"/>
+    </Grid>
+</ContentPage>
